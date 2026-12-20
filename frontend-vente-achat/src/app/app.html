@@ -1,0 +1,68 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">A</span><div><b>APJ</b><small>Vente · Achat</small></div></div>
+    <p class="nav-label">ESPACES MÉTIER</p>
+    @for (item of screens; track item.id) {
+      <button class="nav-item" [class.active]="screen?.id === item.id" (click)="open(item)">
+        <span class="nav-icon">{{ item.id === 'vente' ? '↗' : '↙' }}</span>{{ item.label }}
+      </button>
+    }
+    <div class="sidebar-foot">Interfaces décrites par le serveur</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><span>Console métier</span><span class="session" [class.session-offline]="!sessionActive"><i></i>{{ sessionActive ? 'Session ERP active' : 'Connexion ERP requise' }}</span></header>
+    <section class="content">
+      @if (screen; as current) {
+        <div class="eyebrow">{{ current.label }}</div>
+        <div class="heading-row"><div><h1>{{ current.heading }}</h1><p>Liste, formulaires et actions pilotés par les métadonnées Java.</p></div><button class="button button-primary" (click)="beginCreate()">Nouveau</button></div>
+        @if (success) { <div class="success">{{ success }}</div> }
+        @if (error) { <div class="notice">{{ error }}</div> }
+        @if (showCreate) {
+          <section class="card edit-card"><div class="details-title"><div><div class="eyebrow">NOUVEAU DOCUMENT</div><h2>{{ current.label }}</h2></div><button class="button" (click)="showCreate = false">Fermer</button></div>
+            <div class="fields">@for (field of current.formFields; track field.name) { <label class="field"><span>{{ field.label }}</span><input [type]="field.type" [value]="formData[field.name] || ''" [required]="field.required" (input)="setFormValue(field.name, $any($event.target).value)"></label> }</div>
+            <h3>Lignes du document</h3>
+            @for (line of lines; track $index; let i = $index) {
+              <div class="line-row">@for (field of current.lineFields; track field.name) { <label><span>{{ field.label }}</span><input [type]="field.type" [value]="line[field.name] || ''" [required]="field.required" (input)="setLineValue(i, field.name, $any($event.target).value)"></label> }<button class="button" [disabled]="lines.length === 1" (click)="removeLine(i)">Retirer</button></div>
+            }
+            <div class="form-actions"><button class="button" (click)="addLine()">Ajouter une ligne</button><button class="button button-primary" [disabled]="loading" (click)="submitCreate()">Enregistrer</button></div>
+          </section>
+        }
+        <section class="card">
+          <div class="toolbar">
+            <div class="search"><span>⌕</span><input #filterInput aria-label="Recherche globale" placeholder="ID, client, désignation…" [value]="filter" (input)="filter = filterInput.value" (keyup.enter)="search()"></div>
+            <button class="button button-primary" (click)="filter = filterInput.value; search()">Rechercher</button>
+            <label class="quick-date"><span>Du</span><input type="date" aria-label="Date de début" [value]="dateFrom" (change)="dateFrom = $any($event.target).value; search()"></label>
+            <label class="quick-date"><span>Au</span><input type="date" aria-label="Date de fin" [value]="dateTo" (change)="dateTo = $any($event.target).value; search()"></label>
+            <button class="button" (click)="clearFilters()">Effacer</button>
+          </div>
+          <div class="sort-hint">Recherche globale et dates sur toutes les données; cliquez un titre pour trier la page affichée.</div>
+          @if (loading) { <div class="loading"><span></span>Chargement des données…</div> }
+          @else if (page; as result) {
+            <div class="table-wrap"><table><thead><tr>@for (column of current.columns; track column.field) { <th class="sortable" (click)="sortBy(column.field)">{{ column.label }}{{ sortMark(column.field) }}</th> }</tr></thead>
+              <tbody>
+                @for (row of visibleRows; track $index) {
+                  <tr [class.selected]="selected === row" (click)="select(row)">
+                    @for (column of current.columns; track column.field) { <td>{{ display(row[column.field]) }}</td> }
+                  </tr>
+                } @empty { <tr><td class="empty" [attr.colspan]="current.columns.length">Aucun résultat.</td></tr> }
+              </tbody>
+            </table></div>
+            <footer class="table-footer"><span>{{ result.total }} résultat(s)</span><div class="pager">
+              <button class="button" [disabled]="pageIndex === 0" (click)="changePage(-1)">Précédent</button>
+              <span>Page {{ pageIndex + 1 }} / {{ pageCount }}</span>
+              <button class="button" [disabled]="(pageIndex + 1) * pageSize >= result.total" (click)="changePage(1)">Suivant</button>
+            </div></footer>
+          }
+        </section>
+        @if (selected; as record) {
+          <section class="card details"><div class="details-title"><div><div class="eyebrow">CONSULTATION</div><h2>{{ display(record['id']) }}</h2></div><div class="form-actions"><button class="button button-primary" (click)="validateSelected()">Valider</button><button class="button" (click)="selected = null">Fermer</button></div></div>
+            <div class="fields">@for (field of current.fields; track field.name) { <div class="field"><span>{{ field.label }}</span><b>{{ display(value(record, field)) }}</b></div> }</div>
+          </section>
+        }
+      } @else if (loading) { <div class="loading">Connexion au service…</div> }
+      @else if (error) { <div class="notice">{{ error }}</div> }
+      @else { <div class="notice">Aucun écran chargé. Vérifiez la session ERP et rechargez la page.</div> }
+    </section>
+  </main>
+</div>

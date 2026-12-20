@@ -1,0 +1,8 @@
+
+# Artefact de déploiement volumineux, conservé localement
+**/async-standard.war/WEB-INF/lib/lib.zip
+
+# Secrets et archives de dependances volumineuses
+.env
+**/.env
+**/lib.zip

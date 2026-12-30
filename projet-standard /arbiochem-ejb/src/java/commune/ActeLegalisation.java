@@ -1,0 +1,3 @@
+package commune;
+import java.sql.Connection;
+public class ActeLegalisation extends ActeBase {private String document,signataire,objet;public ActeLegalisation(){super("CM_ACTE_LEGALISATION");}protected String typeActe(){return "TALEGAL";}protected String prefixe(){return "ACL";}protected void verifierSpecifique(Connection c)throws Exception{CommuneUtil.requis(document,"Document");CommuneUtil.requis(signataire,"Signataire");}public String getDocument(){return document;}public void setDocument(String v){document=v;}public String getSignataire(){return signataire;}public void setSignataire(String v){signataire=v;}public String getObjet(){return objet;}public void setObjet(String v){objet=v;}}

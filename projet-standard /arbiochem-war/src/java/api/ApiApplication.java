@@ -11,6 +11,15 @@ import java.util.Set;
 public class ApiApplication extends Application {
     @Override
     public Set<Class<?>> getClasses() {
-        return new HashSet<Class<?>>(Collections.<Class<?>>singletonList(UiResource.class));
+        Set<Class<?>> resources = new HashSet<Class<?>>();
+        resources.add(UiResource.class);
+        resources.add(rest.commune.CommuneResource.class);
+        resources.add(rest.commune.AuthResource.class);
+        resources.add(rest.commune.LectureResource.class);
+        resources.add(rest.commune.ActeResource.class);
+        resources.add(rest.commune.ReceiptResource.class);
+        resources.add(rest.commune.CorsResource.class);
+        resources.add(rest.commune.SecurityFilter.class);
+        return resources;
     }
 }
